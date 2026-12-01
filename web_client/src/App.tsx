@@ -261,10 +261,14 @@ export default function App() {
   const [port, setPort] = useState('COM9');
   const [selectedFile, setSelectedFile] = useState<LogFile | null>(LOG_FILES[0]);
   const [activePanel, setActivePanel] = useState<'info' | 'log' | 'viz'>('log');
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const isConnected = status === 'connected';
     // Firebase tells us when someone logs in or out (including after a page refresh)
-  useEffect(() => onAuthStateChanged(auth, (user) => setIsAuthenticated(!!user)), []);
+  useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, (user) => setIsAuthenticated(!!user));
+  return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const exitTimer = window.setTimeout(() => setIsLoaderExiting(true), 1600);
@@ -282,6 +286,17 @@ export default function App() {
       setTimeout(() => setStatus('connected'), 1200);
     } else {
       setStatus('disconnected');
+    }
+  };
+
+  const handleLogout = async () => {
+    setLogoutError(null);
+    try {
+      await logout();
+    } catch (err) {
+      console.error('Logout failed:', err);
+      setLogoutError("Couldn't log out cleanly. You've been signed out on this device.");
+      setIsAuthenticated(false);
     }
   };
 
@@ -313,8 +328,13 @@ export default function App() {
               {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
             </div>
           </div>
+          {logoutError && (
+            <span style={{ color: '#b91c1c', fontSize: '11px', maxWidth: '220px' }}>
+              {logoutError}
+            </span>
+          )}
           <button
-            onClick={() => logout()}
+            onClick={() => handleLogout()}
             title="Sign out"
             style={{ width: '34px', height: '34px', borderRadius: '50%', border: 'none', background: 'linear-gradient(135deg, #1a9e97, #162d55)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: white, fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
           >
