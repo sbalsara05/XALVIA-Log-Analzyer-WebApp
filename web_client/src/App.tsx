@@ -3,6 +3,8 @@ import ricovrIcon from './imports/Copy_of_RICOVR_Icon.png';
 import ricovrLogo from './imports/Copy_of_RICOVR_Logo.png';
 import xalivaLogo from './imports/Xaliva_Logo.png';
 import ricovrVectorLogo from './imports/LOGO.svg';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, loginWithEmail, logout } from './firebase';
 
 type ConnectionType = 'usb' | 'cloud' | 'local';
 type ConnectionStatus = 'connected' | 'disconnected' | 'connecting';
@@ -133,7 +135,7 @@ function LoginScreen({ onLogin }: LoginScreenProps) {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError('Enter your Ricovr email and password to continue.');
@@ -142,8 +144,22 @@ function LoginScreen({ onLogin }: LoginScreenProps) {
 
     setError('');
     setIsSigningIn(true);
-    window.setTimeout(onLogin, 900);
+    try {
+      await loginWithEmail(email.trim(), password);
+      onLogin();
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        setError('That email and password don’t match. Try again.');
+      } else if (code === 'auth/too-many-requests') {
+        setError('Too many attempts. Wait a minute and try again.');
+      } else {
+        setError('Sign in failed. Check your connection and try again.');
+      }
+      setIsSigningIn(false);
+    }
   };
+
 
   return (
     <main className="login">
@@ -245,8 +261,14 @@ export default function App() {
   const [port, setPort] = useState('COM9');
   const [selectedFile, setSelectedFile] = useState<LogFile | null>(LOG_FILES[0]);
   const [activePanel, setActivePanel] = useState<'info' | 'log' | 'viz'>('log');
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const isConnected = status === 'connected';
+    // Firebase tells us when someone logs in or out (including after a page refresh)
+  useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, (user) => setIsAuthenticated(!!user));
+  return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const exitTimer = window.setTimeout(() => setIsLoaderExiting(true), 1600);
@@ -264,6 +286,17 @@ export default function App() {
       setTimeout(() => setStatus('connected'), 1200);
     } else {
       setStatus('disconnected');
+    }
+  };
+
+  const handleLogout = async () => {
+    setLogoutError(null);
+    try {
+      await logout();
+    } catch (err) {
+      console.error('Logout failed:', err);
+      setLogoutError("Couldn't log out cleanly. You've been signed out on this device.");
+      setIsAuthenticated(false);
     }
   };
 
@@ -295,8 +328,13 @@ export default function App() {
               {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
             </div>
           </div>
+          {logoutError && (
+            <span style={{ color: '#b91c1c', fontSize: '11px', maxWidth: '220px' }}>
+              {logoutError}
+            </span>
+          )}
           <button
-            onClick={() => setIsAuthenticated(false)}
+            onClick={() => handleLogout()}
             title="Sign out"
             style={{ width: '34px', height: '34px', borderRadius: '50%', border: 'none', background: 'linear-gradient(135deg, #1a9e97, #162d55)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: white, fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
           >
