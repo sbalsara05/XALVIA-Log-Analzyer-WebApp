@@ -75,8 +75,8 @@ export async function uploadFiles(macId: string, files: File[]): Promise<string>
 
 // ── Parsing ──────────────────────────────────────────────────────
 export interface DeviceLogEntry {
-  timestamp: string; // confirm the real type with backend
-  description: string;
+  key: string;
+  val: string;
 }
 
 export const parseDeviceLog = (macId: string, data: Blob) =>
