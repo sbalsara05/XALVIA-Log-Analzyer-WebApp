@@ -1,0 +1,25 @@
+# ---- ESP-IDF ----
+sdkconfig.old
+build/
+
+# ---- Component manager cache (regenerated from dependencies.lock via `idf.py reconfigure`) ----
+managed_components/
+
+# ---- IDE / editor metadata ----
+.vscode/
+.metadata/
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+
+# ---- MS Office lock files ----
+**/~$*.doc
+**/~$*.docx
+
+# ---- XalivaTimeSync (Android/Gradle companion app) build & IDE output ----
+XalivaTimeSync/build/
+XalivaTimeSync/app/build/
+XalivaTimeSync/.gradle/
+XalivaTimeSync/.idea/
+XalivaTimeSync/local.properties
