@@ -2,10 +2,10 @@
 """Download Xaliva test logs over BLE from a laptop, standing in for the Android app.
 
 Put the device on "Transfer Test Results", then run:
-    python3 ble_logxfer_test.py --out ./xaliva_logs
-    python3 ble_logxfer_test.py --out ./xaliva_logs --drop-at 4000   # resume test
+    python3 firmware/tools/ble_logxfer_test.py --out ./xaliva_logs
+    python3 firmware/tools/ble_logxfer_test.py --out ./xaliva_logs --drop-at 4000   # resume test
 
-Protocol: see main/BLE/ble_logxfer.h in the firmware repo.
+Protocol: see firmware/main/BLE/ble_logxfer.h.
 Needs: pip install bleak
 """
 
